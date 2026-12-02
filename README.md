@@ -2,7 +2,11 @@
 
 A pan/tilt turret that finds a face with computer vision and keeps it centered using PID control with latency compensation.
 
-**Status:** 🚧 In progress. The ESP32-S3 camera streams to the laptop over WiFi and face tracking runs live on it. Servo wiring is next.
+[![Turret showcase](media/turret_demo.gif)](media/turret_showcase_v2.mp4)
+
+▶ **[Watch the full 30-second showcase (MP4)](media/turret_showcase_v2.mp4)**: tracking, range of motion, and the snap-fit teardown, rendered in Blender.
+
+**Status:** 🚧 In progress. The ESP32-S3 camera streams to the laptop over WiFi and face tracking runs live on it. The 3D-printed mount is designed and the first test print is underway. Servo wiring is next.
 
 ## How it works
 1. **ESP32-S3** captures video and streams it over WiFi
@@ -39,6 +43,36 @@ A pan/tilt turret that finds a face with computer vision and keeps it centered u
 - **Camera sensor surprise:** the board shipped with a **GC0308** sensor (PID 0x9b), which has no hardware JPEG. Switched the camera to RGB565 and let the ESP32 encode JPEG in software.
 - **Stream lag:** frames were queuing up, so the stream showed old frames. Fixed with `CAMERA_GRAB_LATEST` and a lower JPEG quality (80 → 50), which roughly doubled the FPS from ~9 to 15–20.
 
+## Mechanical design (CAD)
+
+![Exploded view of the snap-fit mount](media/turret_exploded.jpg)
+
+A custom pan/tilt mount, modeled in **Blender** and built around the real parts. It's designed to **snap together**: the only screws are the 2 horn screws that come with the servos.
+
+| Part | File | How it attaches |
+|---|---|---|
+| Base + breadboard bay | `cad/turret_base.stl` | Pan servo drops into the tower and snaps under two flexible hooks; a 400-point breadboard sits in the bay behind it |
+| Pan yoke | `cad/turret_pan_yoke.stl` | Rides on the pan servo horn; holds the tilt servo and the pivot peg |
+| Camera cradle | `cad/turret_camera_cradle.stl` | Drops onto the tilt horn and clicks onto the pivot peg with a C-clip; the board slides in from the top and clicks past two bumps |
+| Shoulder pods (print 2) | `cad/turret_shoulder_cover_PRINT_2.stl` | Snap-fit hooks; the left pod clamps the tilt servo against the arm |
+
+**Design decisions**
+- **No load on the servo bearings:** an anti-tip ring on the tower sits 0.8 mm under the yoke and catches any wobble, so the pan servo only has to turn the top, not hold it level.
+- **Balanced:** the tilt cradle pivots through its center of mass and is supported on both sides (servo horn + C-clip pivot).
+- **Fitted to the real board:** the cradle holds the Freenove ESP32-S3 by its edges, rests on the header plastic, leaves room for the antenna overhang and the SD slot, and lets the pins poke through the back so jumper wires plug in behind it.
+- **Symmetric shoulder pods:** they hide the tilt servo and pivot, and make the turret look balanced.
+- **Verified in software before printing:** every part was collision-checked, both seated and through a full tilt (±90°) and pan sweep. The assembly and teardown paths were checked frame by frame for parts passing through each other.
+
+**Print settings:** PLA · 0.2 mm layers · 3 walls · 20–25% infill · **no supports** (files are already oriented for printing). Fits a 200 × 200 mm bed.
+
+**Assembly order**
+1. Snap the pan servo into the tower, add its horn + horn screw, then set the yoke on top
+2. Push the tilt servo through the left arm, then snap on both shoulder pods
+3. Add the tilt horn + horn screw (pointing straight up), then press the cradle down until it clicks
+4. Slide the board in from the top until it clicks
+
+The `.blend` files in `cad/` include an interactive rig (pan/tilt sliders on `TURRET_CONTROLS`) and the showcase animation.
+
 ## Files
 | File | What it does |
 |---|---|
@@ -48,6 +82,8 @@ A pan/tilt turret that finds a face with computer vision and keeps it centered u
 | `face_track.py` | Simple tracker; works with the laptop webcam or the ESP32 stream |
 | `esp32_camera/` | ESP32-S3 firmware: camera + WiFi video stream (Arduino) |
 | `face_detection_yunet_2023mar.onnx` | YuNet face detection model (from OpenCV Zoo) |
+| `cad/` | 3D-printable STLs, Bambu Studio project, and Blender files (mount + showcase) |
+| `media/` | Showcase videos, demo GIF, and renders |
 
 ## Run it
 **Simulator (laptop webcam only):**
@@ -66,8 +102,10 @@ Two windows open: **World** (the full scene, with the turret's aim shown as a bo
 ## Hardware
 - Freenove ESP32-S3 camera board (GC0308 sensor)
 - 2× MG90S metal-gear servos (pan + tilt)
-- Active buzzer + LED for lock-on
-- 3D-printed pan/tilt mount (planned)
+- Active buzzer module + red 5 mm LED with a 220 Ω resistor for lock-on
+- 680 µF capacitor across the servo power rail (prevents brownout resets)
+- 400-point breadboard + jumper wires
+- Custom 3D-printed snap-fit mount (4 parts, see [Mechanical design](#mechanical-design-cad))
 
 ## Roadmap
 - [x] Face detection + tracking on webcam
@@ -77,10 +115,12 @@ Two windows open: **World** (the full scene, with the turret's aim shown as a bo
 - [x] Latency compensation (prediction) + deadband
 - [x] Refactor into hardware-independent tracker
 - [x] Stream ESP32-S3 camera to laptop over WiFi
-- [ ] Drive real servos from the tracking output
+- [x] Design a 3D-printable snap-fit pan/tilt mount (Blender)
+- [x] Rendered showcase video
+- [ ] Print and fit-check the mount
+- [ ] Wire servos, LED and buzzer; drive real servos from the tracking output
 - [ ] Re-tune PID on real hardware and measure real latency
-- [ ] 3D-printed mount + lock-on LED/buzzer
-- [ ] Demo video
+- [ ] Real-world demo video
 
 ## Built with
-Python · OpenCV · YuNet · PID control · ESP32-S3 · Arduino C++
+Python · OpenCV · YuNet · PID control · ESP32-S3 · Arduino C++ · Blender (CAD + rendering)
