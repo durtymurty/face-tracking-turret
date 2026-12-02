@@ -2,9 +2,9 @@
 
 A pan/tilt turret that finds a face with computer vision and keeps it centered using PID control with latency compensation.
 
-[![Turret showcase](media/turret_demo.gif)](media/turret_showcase_v2.mp4)
+[![Turret showcase](media/turret_demo.gif)](https://github.com/user-attachments/assets/9e57f100-1843-4048-a85a-4286756b9067)
 
-▶ **[Watch the full 30-second showcase (MP4)](media/turret_showcase_v2.mp4)**: tracking, range of motion, and the snap-fit teardown, rendered in Blender.
+▶ **[Watch the 30-second showcase](https://github.com/user-attachments/assets/9e57f100-1843-4048-a85a-4286756b9067)**: tracking, range of motion, and the snap-fit teardown, rendered in Blender.  
 
 **Status:** 🚧 In progress. The ESP32-S3 camera streams to the laptop over WiFi and face tracking runs live on it. The 3D-printed mount is designed and the first test print is underway. Servo wiring is next.
 
