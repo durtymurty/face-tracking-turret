@@ -3,3 +3,4 @@ esp32_camera/secrets.h
 
 # Python cache
 __pycache__/
+*.blend1
